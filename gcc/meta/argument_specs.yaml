@@ -41,3 +41,10 @@ argument_specs:
         required: false
         default: "2.47"
         description: The Binutils version to install and use when NSP_GCC_use_binutils is enabled.
+      NSP_GCC_binutils_root:
+        type: path
+        required: false
+        default: "{{ [NSP_GCC_install_root, 'binutils'] | path_join }}"
+        description: >-
+          Root directory of the Binutils used when NSP_GCC_use_binutils is enabled. Binutils is installed here
+          if it is not already present, so a parent role can point GCC at a Binutils it has already installed.

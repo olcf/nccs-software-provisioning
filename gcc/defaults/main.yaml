@@ -12,3 +12,4 @@ NSP_GCC_create_module: true
 
 NSP_GCC_use_binutils: false
 NSP_GCC_binutils_version: "2.47"
+NSP_GCC_binutils_root: "{{ [NSP_GCC_install_root, 'binutils'] | path_join }}"

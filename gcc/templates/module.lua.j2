@@ -15,8 +15,8 @@ prepend_path("LD_LIBRARY_PATH", pathJoin(prefix, "lib64"))
 prepend_path("MANPATH", pathJoin(prefix, "share/man"))
 
 {% if NSP_GCC_use_binutils %}
-prepend_path("PATH", pathJoin(prefix, "binutils/bin"))
-prepend_path("MANPATH", pathJoin(prefix, "binutils/share/man"))
+prepend_path("PATH", "{{ [NSP_GCC_binutils_root, 'bin'] | path_join }}")
+prepend_path("MANPATH", "{{ [NSP_GCC_binutils_root, 'share/man'] | path_join }}")
 {% endif %}
 
 setenv(string.upper("{{ NSP_site_name }}_") .. package:upper() .. "_ROOT",  prefix)

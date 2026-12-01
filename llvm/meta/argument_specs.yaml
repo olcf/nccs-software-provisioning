@@ -18,14 +18,17 @@ argument_specs:
         required: false
         default:
           - clang
+          - clang-tools-extra
           - lld
-          - compiler-rt
+          - mlir
+          - flang
         description: LLVM projects to build.
       NSP_LLVM_runtimes:
         type: list
         elements: str
         required: false
         default:
+          - compiler-rt
           - libcxx
           - libcxxabi
           - libunwind
@@ -45,12 +48,17 @@ argument_specs:
         type: bool
         required: false
         default: false
-        description: Install and use Binutils when building LLVM.
+        description: Binutils for installing and using LLVM.
       NSP_LLVM_binutils_version:
         type: str
         required: false
         default: "2.47"
         description: The Binutils version to install and use when NSP_LLVM_use_binutils is enabled.
+      NSP_LLVM_binutils_root:
+        type: path
+        required: false
+        default: "{{ [NSP_LLVM_install_root, 'binutils'] | path_join }}"
+        description: Root directory where Binutils is installed (or already exists) when NSP_LLVM_use_binutils is enabled.
       NSP_LLVM_use_gcc:
         type: bool
         required: false
@@ -61,3 +69,8 @@ argument_specs:
         required: false
         default: "14.4.0"
         description: The GCC version to install and use when NSP_LLVM_use_gcc is enabled.
+      NSP_LLVM_gcc_root:
+        type: path
+        required: false
+        default: "{{ [NSP_LLVM_install_root, 'gcc'] | path_join }}"
+        description: Root directory where GCC is installed (or already exists) when NSP_LLVM_use_gcc is enabled.
