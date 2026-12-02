@@ -1,4 +1,13 @@
 # NSP_NVHPC_version
 NSP_NVHPC_cuda_version: multi
+NSP_NVHPC_install_root: "{{ [NSP_install_root, 'nvhpc', NSP_NVHPC_version] | path_join }}"
 
 NSP_NVHPC_create_module: true
+
+NSP_NVHPC_use_binutils: false
+NSP_NVHPC_binutils_version: "2.47"
+NSP_NVHPC_binutils_root: "{{ [NSP_NVHPC_install_root, 'binutils'] | path_join }}"
+
+NSP_NVHPC_use_gcc: false
+NSP_NVHPC_gcc_version: "14.4.0"
+NSP_NVHPC_gcc_root: "{{ [NSP_NVHPC_install_root, 'gcc'] | path_join }}"

@@ -1,8 +1,8 @@
 - name: Check NVHPC v{{ NSP_NVHPC_version }} Installation
   ansible.builtin.stat:
     path: # noqa: jinja[spacing]
-      "{{ [NSP_install_root, 'nvhpc/{}/{}_{}/{}'.format(
-        NSP_NVHPC_version, ansible_facts['system'], NSP_architecture, NSP_NVHPC_version
+      "{{ [NSP_NVHPC_install_root, '{}_{}/{}'.format(
+        ansible_facts['system'], NSP_architecture, NSP_NVHPC_version
       )] | path_join }}"
   register: install_status
   tags:
@@ -12,6 +12,80 @@
   ansible.builtin.include_tasks:
     file: install.yaml
   when: not install_status.stat.exists
+  tags:
+    - nvhpc
+
+- name: Install Binutils for NVHPC v{{ NSP_NVHPC_version }}
+  ansible.builtin.include_role:
+    name: binutils
+    apply:
+      tags:
+        - nvhpc
+  vars:
+    NSP_BINUTILS_version: "{{ NSP_NVHPC_binutils_version }}"
+    NSP_BINUTILS_install_root: "{{ NSP_NVHPC_binutils_root }}"
+    NSP_BINUTILS_create_module: false
+    NSP_keep_scratch_clear: false
+  when: NSP_NVHPC_use_binutils
+  tags:
+    - nvhpc
+
+- name: Install GCC for NVHPC v{{ NSP_NVHPC_version }}
+  ansible.builtin.include_role:
+    name: gcc
+    apply:
+      tags:
+        - nvhpc
+  vars:
+    NSP_GCC_version: "{{ NSP_NVHPC_gcc_version }}"
+    NSP_GCC_install_root: "{{ NSP_NVHPC_gcc_root }}"
+    NSP_GCC_create_module: false
+    NSP_GCC_use_binutils: "{{ NSP_NVHPC_use_binutils | bool }}"
+    NSP_GCC_binutils_version: "{{ NSP_NVHPC_binutils_version }}"
+    NSP_GCC_binutils_root: "{{ NSP_NVHPC_binutils_root }}"
+    NSP_keep_scratch_clear: false
+  when: NSP_NVHPC_use_gcc
+  tags:
+    - nvhpc
+
+- name: Create NVHPC v{{ NSP_NVHPC_version }} GCC Configuration Directory
+  ansible.builtin.file:
+    path: "{{ [NSP_NVHPC_install_root, 'nsp-localrc'] | path_join }}"
+    state: directory
+    owner: "{{ NSP_user }}"
+    group: "{{ NSP_group }}"
+    mode: "{{ NSP_executable_permissions }}"
+  when: NSP_NVHPC_use_gcc
+  tags:
+    - nvhpc
+
+- name: Configure NVHPC v{{ NSP_NVHPC_version }} to Use GCC
+  ansible.builtin.command:
+    argv:
+      - "{{ [NSP_NVHPC_install_root, '{}_{}/{}'.format(ansible_facts['system'], NSP_architecture, NSP_NVHPC_version), 'compilers/bin/makelocalrc'] | path_join }}"
+      - -d
+      - .
+      - -x
+      - "-gcc={{ [NSP_NVHPC_gcc_root, 'bin/gcc'] | path_join }}"
+      - "-gpp={{ [NSP_NVHPC_gcc_root, 'bin/g++'] | path_join }}"
+      - "-g77={{ [NSP_NVHPC_gcc_root, 'bin/gfortran'] | path_join }}"
+    chdir: "{{ [NSP_NVHPC_install_root, 'nsp-localrc'] | path_join }}"
+    creates: "{{ [NSP_NVHPC_install_root, 'nsp-localrc/localrc'] | path_join }}"
+  environment:
+    PATH: >-
+      {{ [NSP_NVHPC_binutils_root, 'bin'] | path_join if NSP_NVHPC_use_binutils else '' }}{{ ':' if NSP_NVHPC_use_binutils else '' }}{{ [NSP_NVHPC_gcc_root, 'bin'] | path_join }}:{{ ansible_env.PATH }}
+    LD_LIBRARY_PATH: "{{ [NSP_NVHPC_gcc_root, 'lib64'] | path_join }}{{ ':' + ansible_env.LD_LIBRARY_PATH if ansible_env.LD_LIBRARY_PATH is defined else '' }}"
+  when: NSP_NVHPC_use_gcc
+  tags:
+    - nvhpc
+
+- name: Set NVHPC v{{ NSP_NVHPC_version }} GCC Configuration Ownership
+  ansible.builtin.file:
+    path: "{{ [NSP_NVHPC_install_root, 'nsp-localrc/localrc'] | path_join }}"
+    owner: "{{ NSP_user }}"
+    group: "{{ NSP_group }}"
+    mode: "{{ NSP_file_permissions }}"
+  when: NSP_NVHPC_use_gcc
   tags:
     - nvhpc
 
