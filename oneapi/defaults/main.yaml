@@ -18,5 +18,14 @@ NSP_ONEAPI_hpc_toolkit_components:
   - "intel.oneapi.lin.ifort-compiler"
 
 NSP_ONEAPI_install_name: "oneapi"
+NSP_ONEAPI_install_root: "{{ [NSP_install_root, NSP_ONEAPI_install_name, NSP_ONEAPI_version] | path_join }}"
 NSP_ONEAPI_create_module: true
 NSP_ONEAPI_module_name: "oneapi"
+
+NSP_ONEAPI_use_binutils: false
+NSP_ONEAPI_binutils_version: "2.47"
+NSP_ONEAPI_binutils_root: "{{ [NSP_ONEAPI_install_root, 'binutils'] | path_join }}"
+
+NSP_ONEAPI_use_gcc: false
+NSP_ONEAPI_gcc_version: "14.4.0"
+NSP_ONEAPI_gcc_root: "{{ [NSP_ONEAPI_install_root, 'gcc'] | path_join }}"

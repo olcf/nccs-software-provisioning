@@ -1,6 +1,6 @@
 - name: Check ONEAPI v{{ NSP_ONEAPI_version }} Install
   ansible.builtin.stat:
-    path: "{{ [NSP_install_root, NSP_ONEAPI_install_name, NSP_ONEAPI_version] | path_join }}"
+    path: "{{ NSP_ONEAPI_install_root }}"
   register: oneapi_status
   tags:
     - oneapi
@@ -12,10 +12,43 @@
   tags:
     - oneapi
 
+- name: Install Binutils for ONEAPI v{{ NSP_ONEAPI_version }}
+  ansible.builtin.include_role:
+    name: binutils
+    apply:
+      tags:
+        - oneapi
+  vars:
+    NSP_BINUTILS_version: "{{ NSP_ONEAPI_binutils_version }}"
+    NSP_BINUTILS_install_root: "{{ NSP_ONEAPI_binutils_root }}"
+    NSP_BINUTILS_create_module: false
+    NSP_keep_scratch_clear: false
+  when: NSP_ONEAPI_use_binutils
+  tags:
+    - oneapi
+
+- name: Install GCC for ONEAPI v{{ NSP_ONEAPI_version }}
+  ansible.builtin.include_role:
+    name: gcc
+    apply:
+      tags:
+        - oneapi
+  vars:
+    NSP_GCC_version: "{{ NSP_ONEAPI_gcc_version }}"
+    NSP_GCC_install_root: "{{ NSP_ONEAPI_gcc_root }}"
+    NSP_GCC_create_module: false
+    NSP_GCC_use_binutils: "{{ NSP_ONEAPI_use_binutils | bool }}"
+    NSP_GCC_binutils_version: "{{ NSP_ONEAPI_binutils_version }}"
+    NSP_GCC_binutils_root: "{{ NSP_ONEAPI_binutils_root }}"
+    NSP_keep_scratch_clear: false
+  when: NSP_ONEAPI_use_gcc
+  tags:
+    - oneapi
+
 - name: Generate ONEAPI v{{ NSP_ONEAPI_version }} cfg files
   ansible.builtin.template:
     src: "{{ item }}.j2"
-    dest: "{{ [NSP_install_root, NSP_ONEAPI_install_name, NSP_ONEAPI_version, 'compiler/{}/bin'.format('.'.join(NSP_ONEAPI_version.split('.')[:2])), item] | path_join }}"
+    dest: "{{ [NSP_ONEAPI_install_root, 'compiler/{}/bin'.format('.'.join(NSP_ONEAPI_version.split('.')[:2])), item] | path_join }}"
     owner: "{{ NSP_user }}"
     group: "{{ NSP_group }}"
     mode: "{{ NSP_file_permissions }}"

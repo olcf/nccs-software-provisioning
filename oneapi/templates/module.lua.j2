@@ -15,10 +15,10 @@ help([[Intel OneAPI v{{ NSP_ONEAPI_version }} Suite, with the following componen
 {% endfor %}
 ]])
 
-local base = "{{ NSP_install_root }}"
 local package = "{{ NSP_ONEAPI_install_name }}"
 local version = "{{ NSP_ONEAPI_version }}"
-local prefix = pathJoin(base, package, version, "{{ '.'.join(NSP_ONEAPI_version.split('.')[:2]) }}")
+local install_root = "{{ NSP_ONEAPI_install_root }}"
+local prefix = pathJoin(install_root, "{{ '.'.join(NSP_ONEAPI_version.split('.')[:2]) }}")
 
 setenv("INTEL_PATH", prefix)
 setenv("INTEL_VERSION", version)
@@ -27,11 +27,20 @@ setenv("INTEL_VERSION", version)
 setenv("INTEL_COMPILER_TYPE", "ONEAPI")
 {% endif %}
 
+{% if NSP_ONEAPI_use_gcc %}
+prepend_path("PATH", pathJoin("{{ NSP_ONEAPI_gcc_root }}", "bin"))
+prepend_path("MANPATH", pathJoin("{{ NSP_ONEAPI_gcc_root }}", "share/man"))
+prepend_path("LD_LIBRARY_PATH", pathJoin("{{ NSP_ONEAPI_gcc_root }}", "lib64"))
+{% endif %}
+{% if NSP_ONEAPI_use_binutils %}
+prepend_path("PATH", pathJoin("{{ NSP_ONEAPI_binutils_root }}", "bin"))
+prepend_path("MANPATH", pathJoin("{{ NSP_ONEAPI_binutils_root }}", "share/man"))
+{% endif %}
 prepend_path("PATH",  pathJoin(prefix, "bin" ))
 prepend_path("MANPATH", pathJoin(prefix, "share/man" ))
 prepend_path("LD_LIBRARY_PATH", pathJoin(prefix, "lib"))
 prepend_path("PKG_CONFIG_PATH", pathJoin(prefix, "lib", "pkgconfig"))
-prepend_path("MKLROOT", pathJoin(base, package, version, "mkl", "{{ '.'.join(NSP_ONEAPI_version.split('.')[:2]) }}"))
-prepend_path("CPATH", pathJoin(base, package, version, "mkl", "{{ '.'.join(NSP_ONEAPI_version.split('.')[:2]) }}", "include"))
+prepend_path("MKLROOT", pathJoin(install_root, "mkl", "{{ '.'.join(NSP_ONEAPI_version.split('.')[:2]) }}"))
+prepend_path("CPATH", pathJoin(install_root, "mkl", "{{ '.'.join(NSP_ONEAPI_version.split('.')[:2]) }}", "include"))
 
 setenv(string.upper("{{ NSP_site_name }}_") .. package:upper() .. "_ROOT",  prefix)
