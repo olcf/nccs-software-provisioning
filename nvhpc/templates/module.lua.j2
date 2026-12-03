@@ -6,15 +6,15 @@ whatis("NVHPC SDK v{{ NSP_NVHPC_version }}")
 
 help("NVHPC SDK v{{ NSP_NVHPC_version }}")
 
-local base = "{{ NSP_install_root }}"
 local package = "nvhpc"
 local version = "{{ NSP_NVHPC_version }}"
 local arch = "{{ '{}_{}'.format(ansible_facts['system'], NSP_architecture) }}"
 
-local prefix = pathJoin(base, package, version, arch, version)
+local install_root = "{{ NSP_NVHPC_install_root }}"
+local prefix = pathJoin(install_root, arch, version)
 
 -- Environment Globals
-setenv("NVHPC", pathJoin(base, package, version))
+setenv("NVHPC", install_root)
 setenv("CC", pathJoin(prefix, "compilers/bin/nvc"))
 setenv("CXX", pathJoin(prefix, "compilers/bin/nvc++"))
 setenv("FC", pathJoin(prefix, "compilers/bin/nvfortran"))
@@ -25,6 +25,17 @@ setenv("CPP", "cpp")
 prepend_path("PATH", pathJoin(prefix, "cuda/bin"))
 prepend_path("PATH", pathJoin(prefix, "compilers/bin"))
 prepend_path("PATH", pathJoin(prefix, "compilers/extras/qd/bin"))
+
+{% if NSP_NVHPC_use_gcc %}
+setenv("NVLOCALRC", pathJoin(install_root, "nsp-localrc/localrc"))
+prepend_path("PATH", pathJoin("{{ NSP_NVHPC_gcc_root }}", "bin"))
+prepend_path("LD_LIBRARY_PATH", pathJoin("{{ NSP_NVHPC_gcc_root }}", "lib64"))
+prepend_path("MANPATH", pathJoin("{{ NSP_NVHPC_gcc_root }}", "share/man"))
+{% endif %}
+{% if NSP_NVHPC_use_binutils %}
+prepend_path("PATH", pathJoin("{{ NSP_NVHPC_binutils_root }}", "bin"))
+prepend_path("MANPATH", pathJoin("{{ NSP_NVHPC_binutils_root }}", "share/man"))
+{% endif %}
 
 prepend_path("LD_LIBRARY_PATH", pathJoin(prefix, "cuda/lib64"))
 prepend_path("LD_LIBRARY_PATH", pathJoin(prefix, "cuda/extras/CUPTI/lib64"))

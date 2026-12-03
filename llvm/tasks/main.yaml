@@ -1,21 +1,26 @@
 - name: Check for LLVM v{{ NSP_LLVM_version }} Install
   ansible.builtin.stat:
-    path: "{{ [NSP_install_root, 'llvm', NSP_LLVM_version] | path_join }}"
+    path: "{{ [NSP_LLVM_install_root, 'bin/clang'] | path_join }}"
   register: llvm_status
   tags:
     - llvm
 
-- name: Launch LLVM v{{ NSP_LLVM_version }} Install
-  ansible.builtin.include_tasks:
-    file: install.yaml
-  when: not llvm_status.stat.exists
+# The cfg files are generated before the build so the just-built clang (which
+# compiles the runtimes) reads them via CLANG_CONFIG_FILE_SYSTEM_DIR.
+- name: Create LLVM v{{ NSP_LLVM_version }} bin Directory
+  ansible.builtin.file:
+    path: "{{ [NSP_LLVM_install_root, 'bin'] | path_join }}"
+    state: directory
+    owner: "{{ NSP_user }}"
+    group: "{{ NSP_group }}"
+    mode: "{{ NSP_executable_permissions }}"
   tags:
     - llvm
 
 - name: Generate LLVM v{{ NSP_LLVM_version }} cfg files
   ansible.builtin.template:
     src: "{{ item }}.j2"
-    dest: "{{ [NSP_install_root, 'llvm', NSP_LLVM_version, 'bin', item] | path_join }}"
+    dest: "{{ [NSP_LLVM_install_root, 'bin', item] | path_join }}"
     owner: "{{ NSP_user }}"
     group: "{{ NSP_group }}"
     mode: "{{ NSP_file_permissions }}"
@@ -23,6 +28,13 @@
     - clang.cfg
     - clang++.cfg
     - flang.cfg
+  tags:
+    - llvm
+
+- name: Launch LLVM v{{ NSP_LLVM_version }} Install
+  ansible.builtin.include_tasks:
+    file: install.yaml
+  when: not llvm_status.stat.exists
   tags:
     - llvm
 

@@ -6,10 +6,19 @@ whatis("AOCC Compiler v{{ NSP_AOCC_version }}")
 
 help("AOCC Compiler v{{ NSP_AOCC_version }}")
 
-local base = "{{ NSP_install_root }}"
 local package = "aocc"
 local version = "{{ NSP_AOCC_version }}"
-local prefix = pathJoin(base, package, version)
+local prefix = "{{ NSP_AOCC_install_root }}"
+
+{% if NSP_AOCC_use_gcc %}
+prepend_path("PATH", pathJoin("{{ NSP_AOCC_gcc_root }}", "bin"))
+prepend_path("MANPATH", pathJoin("{{ NSP_AOCC_gcc_root }}", "share/man"))
+prepend_path("LD_LIBRARY_PATH", pathJoin("{{ NSP_AOCC_gcc_root }}", "lib64"))
+{% endif %}
+{% if NSP_AOCC_use_binutils %}
+prepend_path("PATH", pathJoin("{{ NSP_AOCC_binutils_root }}", "bin"))
+prepend_path("MANPATH", pathJoin("{{ NSP_AOCC_binutils_root }}", "share/man"))
+{% endif %}
 
 prepend_path("PATH", pathJoin(prefix, "share/opt-viewer"))
 prepend_path("PATH", pathJoin(prefix, "bin"))

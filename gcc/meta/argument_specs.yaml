@@ -1,12 +1,17 @@
 argument_specs:
   main:
     description:
-      - Installs GCC and optionally generates a module file.
+      - Installs GCC from source.
     options:
       NSP_GCC_version:
         type: str
         required: true
         description: The version to install.
+      NSP_GCC_install_root:
+        type: path
+        required: false
+        default: "{{ [NSP_install_root, 'gcc', NSP_GCC_version] | path_join }}"
+        description: Root directory where the specified version of GCC will be installed.
       NSP_GCC_enabled_languages:
         type: list
         elements: str
@@ -16,13 +21,30 @@ argument_specs:
           - c++
           - fortran
         description: The languages that the build will support.
+      NSP_GCC_clean_build:
+        type: bool
+        required: false
+        default: true
+        description: Remove previous build source files.
       NSP_GCC_create_module:
         type: bool
         required: false
         default: true
         description: Toggles module generation.
-      NSP_GCC_clear_source:
+      NSP_GCC_use_binutils:
         type: bool
         required: false
-        default: true
-        description: Clear previous build source files.
+        default: false
+        description: Install and use Binutils when building GCC.
+      NSP_GCC_binutils_version:
+        type: str
+        required: false
+        default: "2.47"
+        description: The Binutils version to install and use when NSP_GCC_use_binutils is enabled.
+      NSP_GCC_binutils_root:
+        type: path
+        required: false
+        default: "{{ [NSP_GCC_install_root, 'binutils'] | path_join }}"
+        description: >-
+          Root directory of the Binutils used when NSP_GCC_use_binutils is enabled. Binutils is installed here
+          if it is not already present, so a parent role can point GCC at a Binutils it has already installed.
