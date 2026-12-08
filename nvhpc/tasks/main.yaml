@@ -66,9 +66,12 @@
       - -d
       - .
       - -x
-      - "-gcc={{ [NSP_NVHPC_gcc_root, 'bin/gcc'] | path_join }}"
-      - "-gpp={{ [NSP_NVHPC_gcc_root, 'bin/g++'] | path_join }}"
-      - "-g77={{ [NSP_NVHPC_gcc_root, 'bin/gfortran'] | path_join }}"
+      - -gcc
+      - "{{ [NSP_NVHPC_gcc_root, 'bin/gcc'] | path_join }}"
+      - -gpp
+      - "{{ [NSP_NVHPC_gcc_root, 'bin/g++'] | path_join }}"
+      - -g77
+      - "{{ [NSP_NVHPC_gcc_root, 'bin/gfortran'] | path_join }}"
     chdir: "{{ [NSP_NVHPC_install_root, 'nsp-localrc'] | path_join }}"
     creates: "{{ [NSP_NVHPC_install_root, 'nsp-localrc/localrc'] | path_join }}"
   environment:
