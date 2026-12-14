@@ -44,8 +44,8 @@
       )] | path_join }}"
     cmd: |
       export NVHPC_SILENT=true
-      export NVHPC_INSTALL_DIR={{ [NSP_install_root, 'nvhpc', NSP_NVHPC_version.__str__()] | path_join }}
-      export NVHPC_INSTAL_TYPE=single
+      export NVHPC_INSTALL_DIR="{{ NSP_NVHPC_install_root }}"
+      export NVHPC_INSTALL_TYPE=single
       ./install
   changed_when: true
   tags:

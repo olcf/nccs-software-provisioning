@@ -7,6 +7,11 @@ argument_specs:
         type: str
         required: true
         description: The version to install.
+      NSP_AOCC_install_root:
+        type: path
+        required: false
+        default: "{{ [NSP_install_root, 'aocc', NSP_AOCC_version] | path_join }}"
+        description: Root directory for AOCC and its optional GCC and Binutils installations.
       NSP_AOCC_create_module:
         type: bool
         required: false
@@ -17,3 +22,33 @@ argument_specs:
         required: false
         default: true
         description: Clear previous source files.
+      NSP_AOCC_use_binutils:
+        type: bool
+        required: false
+        default: false
+        description: Install and use Binutils with AOCC.
+      NSP_AOCC_binutils_version:
+        type: str
+        required: false
+        default: "2.47"
+        description: Binutils version to install when NSP_AOCC_use_binutils is enabled.
+      NSP_AOCC_binutils_root:
+        type: path
+        required: false
+        default: "{{ [NSP_AOCC_install_root, 'binutils'] | path_join }}"
+        description: Root directory for AOCC's Binutils installation.
+      NSP_AOCC_use_gcc:
+        type: bool
+        required: false
+        default: false
+        description: Install and use GCC with AOCC.
+      NSP_AOCC_gcc_version:
+        type: str
+        required: false
+        default: "14.4.0"
+        description: GCC version to install when NSP_AOCC_use_gcc is enabled.
+      NSP_AOCC_gcc_root:
+        type: path
+        required: false
+        default: "{{ [NSP_AOCC_install_root, 'gcc'] | path_join }}"
+        description: Root directory for AOCC's GCC installation.

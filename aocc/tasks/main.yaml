@@ -1,6 +1,6 @@
 - name: Check for AOCC v{{ NSP_AOCC_version }} Install
   ansible.builtin.stat:
-    path: "{{ [NSP_install_root, 'aocc', NSP_AOCC_version, 'bin'] | path_join }}"
+    path: "{{ [NSP_AOCC_install_root, 'bin/clang'] | path_join }}"
   register: aocc_status
   tags:
     - aocc
@@ -9,6 +9,54 @@
   ansible.builtin.include_tasks:
     file: install.yaml
   when: not aocc_status.stat.exists
+  tags:
+    - aocc
+
+- name: Install Binutils for AOCC v{{ NSP_AOCC_version }}
+  ansible.builtin.include_role:
+    name: binutils
+    apply:
+      tags:
+        - aocc
+  vars:
+    NSP_BINUTILS_version: "{{ NSP_AOCC_binutils_version }}"
+    NSP_BINUTILS_install_root: "{{ NSP_AOCC_binutils_root }}"
+    NSP_BINUTILS_create_module: false
+    NSP_keep_scratch_clear: false
+  when: NSP_AOCC_use_binutils
+  tags:
+    - aocc
+
+- name: Install GCC for AOCC v{{ NSP_AOCC_version }}
+  ansible.builtin.include_role:
+    name: gcc
+    apply:
+      tags:
+        - aocc
+  vars:
+    NSP_GCC_version: "{{ NSP_AOCC_gcc_version }}"
+    NSP_GCC_install_root: "{{ NSP_AOCC_gcc_root }}"
+    NSP_GCC_create_module: false
+    NSP_GCC_use_binutils: "{{ NSP_AOCC_use_binutils | bool }}"
+    NSP_GCC_binutils_version: "{{ NSP_AOCC_binutils_version }}"
+    NSP_GCC_binutils_root: "{{ NSP_AOCC_binutils_root }}"
+    NSP_keep_scratch_clear: false
+  when: NSP_AOCC_use_gcc
+  tags:
+    - aocc
+
+- name: Generate AOCC v{{ NSP_AOCC_version }} cfg files
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ [NSP_AOCC_install_root, 'bin', item] | path_join }}"
+    owner: "{{ NSP_user }}"
+    group: "{{ NSP_group }}"
+    mode: "{{ NSP_file_permissions }}"
+  loop:
+    - clang.cfg
+    - clang++.cfg
+    - flang.cfg
+  when: NSP_AOCC_use_gcc or NSP_AOCC_use_binutils
   tags:
     - aocc
 

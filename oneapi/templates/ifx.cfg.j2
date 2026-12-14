@@ -1,4 +1,11 @@
 {{ NSP_template_header | comment(beginning='##', end='##', decoration='#', prefix_count=0, postfix_count=0) }}
 
+{% if NSP_ONEAPI_use_gcc %}
+-gcc-name={{ [NSP_ONEAPI_gcc_root, 'bin/gcc'] | path_join }}
+{% else %}
 --gcc-toolchain=/usr
+{% endif %}
+{% if NSP_ONEAPI_use_binutils %}
+-B{{ [NSP_ONEAPI_binutils_root, 'bin'] | path_join }}
+{% endif %}
 

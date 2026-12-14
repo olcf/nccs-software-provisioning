@@ -32,7 +32,7 @@
 
 - name: Create AOCC Install Directory
   ansible.builtin.file:
-    path: "{{ [NSP_install_root, 'aocc'] | path_join }}"
+    path: "{{ NSP_AOCC_install_root | dirname }}"
     state: directory
     owner: "{{ NSP_user }}"
     group: "{{ NSP_group }}"
@@ -43,8 +43,8 @@
 - name: Install AOCC v{{ NSP_AOCC_version }}
   ansible.builtin.shell: |
     mv "{{ [NSP_scratch_directory, 'aocc-compiler-{}'.format(NSP_AOCC_version)] | path_join }}" \
-      "{{ [NSP_install_root, 'aocc', NSP_AOCC_version] | path_join }}"
-    cd "{{ [NSP_install_root, 'aocc', NSP_AOCC_version] | path_join }}"
+      "{{ NSP_AOCC_install_root }}"
+    cd "{{ NSP_AOCC_install_root }}"
     bash install.sh
   changed_when: true
   tags:

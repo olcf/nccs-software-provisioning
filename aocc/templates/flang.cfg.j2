@@ -1,0 +1,8 @@
+{% if NSP_AOCC_use_gcc %}
+--gcc-toolchain={{ NSP_AOCC_gcc_root }}
+{% endif %}
+{% if NSP_AOCC_use_binutils %}
+-B{{ [NSP_AOCC_binutils_root, 'bin'] | path_join }}
+-fno-integrated-as
+-fuse-ld=bfd
+{% endif %}

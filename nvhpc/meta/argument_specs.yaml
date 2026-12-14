@@ -12,8 +12,43 @@ argument_specs:
         required: false
         default: multi
         description: SDK CUDA version(s).
+      NSP_NVHPC_install_root:
+        type: path
+        required: false
+        default: "{{ [NSP_install_root, 'nvhpc', NSP_NVHPC_version] | path_join }}"
+        description: Root directory for the NVHPC SDK and its optional GCC and Binutils installations.
       NSP_NVHPC_create_module:
         type: bool
         required: false
         default: true
         description: Toggles module generation.
+      NSP_NVHPC_use_binutils:
+        type: bool
+        required: false
+        default: false
+        description: Install Binutils and add its tools to the NVHPC module search path.
+      NSP_NVHPC_binutils_version:
+        type: str
+        required: false
+        default: "2.47"
+        description: Binutils version to install when NSP_NVHPC_use_binutils is enabled.
+      NSP_NVHPC_binutils_root:
+        type: path
+        required: false
+        default: "{{ [NSP_NVHPC_install_root, 'binutils'] | path_join }}"
+        description: Root directory for NVHPC's Binutils installation.
+      NSP_NVHPC_use_gcc:
+        type: bool
+        required: false
+        default: false
+        description: Install GCC and configure NVHPC to use it through a localrc file.
+      NSP_NVHPC_gcc_version:
+        type: str
+        required: false
+        default: "14.4.0"
+        description: GCC version to install when NSP_NVHPC_use_gcc is enabled.
+      NSP_NVHPC_gcc_root:
+        type: path
+        required: false
+        default: "{{ [NSP_NVHPC_install_root, 'gcc'] | path_join }}"
+        description: Root directory for NVHPC's GCC installation.

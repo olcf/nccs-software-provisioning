@@ -7,20 +7,28 @@ argument_specs:
         type: str
         required: true
         description: The version to install.
+      NSP_LLVM_install_root:
+        type: path
+        required: false
+        default: "{{ [NSP_install_root, 'llvm', NSP_LLVM_version] | path_join }}"
+        description: Root directory where the specified version of LLVM will be installed.
       NSP_LLVM_projects:
         type: list
         elements: str
         required: false
         default:
           - clang
+          - clang-tools-extra
           - lld
-          - compiler-rt
+          - mlir
+          - flang
         description: LLVM projects to build.
       NSP_LLVM_runtimes:
         type: list
         elements: str
         required: false
         default:
+          - compiler-rt
           - libcxx
           - libcxxabi
           - libunwind
@@ -36,3 +44,33 @@ argument_specs:
         required: false
         default: true
         description: Clear source files from previous build.
+      NSP_LLVM_use_binutils:
+        type: bool
+        required: false
+        default: false
+        description: Binutils for installing and using LLVM.
+      NSP_LLVM_binutils_version:
+        type: str
+        required: false
+        default: "2.47"
+        description: The Binutils version to install and use when NSP_LLVM_use_binutils is enabled.
+      NSP_LLVM_binutils_root:
+        type: path
+        required: false
+        default: "{{ [NSP_LLVM_install_root, 'binutils'] | path_join }}"
+        description: Root directory where Binutils is installed (or already exists) when NSP_LLVM_use_binutils is enabled.
+      NSP_LLVM_use_gcc:
+        type: bool
+        required: false
+        default: false
+        description: Install a separate GCC alongside LLVM and use it as the GCC toolchain for building and running LLVM (cfg files and module).
+      NSP_LLVM_gcc_version:
+        type: str
+        required: false
+        default: "14.4.0"
+        description: The GCC version to install and use when NSP_LLVM_use_gcc is enabled.
+      NSP_LLVM_gcc_root:
+        type: path
+        required: false
+        default: "{{ [NSP_LLVM_install_root, 'gcc'] | path_join }}"
+        description: Root directory where GCC is installed (or already exists) when NSP_LLVM_use_gcc is enabled.

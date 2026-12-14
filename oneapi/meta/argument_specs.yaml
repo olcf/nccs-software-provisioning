@@ -46,6 +46,11 @@ argument_specs:
         description: >-
           Name of the directory to install OneAPI into. Common alternatives may be "intel",
           or "mkl",if only MKL is installed.
+      NSP_ONEAPI_install_root:
+        type: path
+        required: false
+        default: "{{ [NSP_install_root, NSP_ONEAPI_install_name, NSP_ONEAPI_version] | path_join }}"
+        description: Root directory where OneAPI and its optional GCC and Binutils installations are placed.
       NSP_ONEAPI_create_module:
         type: bool
         required: false
@@ -57,3 +62,33 @@ argument_specs:
         default: "oneapi"
         description: >-
           Name of the module generated. Common names may be "oneapi", "intel", or "mkl", if only MKL is installed.
+      NSP_ONEAPI_use_binutils:
+        type: bool
+        required: false
+        default: false
+        description: Install Binutils alongside OneAPI and configure the compilers (cfg files) and module to use it.
+      NSP_ONEAPI_binutils_version:
+        type: str
+        required: false
+        default: "2.47"
+        description: The Binutils version to install and use when NSP_ONEAPI_use_binutils is enabled.
+      NSP_ONEAPI_binutils_root:
+        type: path
+        required: false
+        default: "{{ [NSP_ONEAPI_install_root, 'binutils'] | path_join }}"
+        description: Root directory where the selected Binutils version is installed or already exists.
+      NSP_ONEAPI_use_gcc:
+        type: bool
+        required: false
+        default: false
+        description: Install GCC and configure the OneAPI compilers and module to use it.
+      NSP_ONEAPI_gcc_version:
+        type: str
+        required: false
+        default: "14.4.0"
+        description: The GCC version to install and use when NSP_ONEAPI_use_gcc is enabled.
+      NSP_ONEAPI_gcc_root:
+        type: path
+        required: false
+        default: "{{ [NSP_ONEAPI_install_root, 'gcc'] | path_join }}"
+        description: Root directory where the selected GCC version is installed or already exists.

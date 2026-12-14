@@ -1,4 +1,8 @@
 {{ NSP_template_header | comment(beginning='##', end='##', decoration='#', prefix_count=0, postfix_count=0) }}
 
+{% if NSP_LLVM_use_gcc %}
+--gcc-toolchain={{ NSP_LLVM_gcc_root }}
+-Wl,-rpath,{{ [NSP_LLVM_gcc_root, 'lib64'] | path_join }}
+{% else %}
 --gcc-toolchain=/usr
-
+{% endif %}
